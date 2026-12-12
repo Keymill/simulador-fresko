@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de crecimiento de ventas · FRESKO S.A.S.</title>
+<meta name="claude:search" content="Simulador académico para FRESKO S.A.S. que usa funciones exponenciales y logarítmicas para calcular en cuántos meses se alcanza una meta de ventas, por productos o por ingresos en COP. Incluye gráficas con zoom, comparador de tres escenarios e informe PDF descargable. Estilo verde oscuro y claro, similar a un panel de calculadora financiera.">
+<style>
+:root{--bg:#eef5ee;--card:#fff;--tx:#14301f;--mut:#5f7667;--g9:#0f3d24;--g7:#1f7a3a;--g5:#2e9e4f;--g1:#e2f2e5;--acc:#e8870e;--bd:#d5e4d6;--grid:#e3ece1;--sh:0 4px 16px rgba(15,61,36,.09);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1711;--card:#15231a;--tx:#e3f0e6;--mut:#92a998;--g1:#1d3626;--bd:#27402e;--grid:#223829;--g7:#2f9a52;--sh:0 4px 16px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1711;--card:#15231a;--tx:#e3f0e6;--mut:#92a998;--g1:#1d3626;--bd:#27402e;--grid:#223829;--g7:#2f9a52;--sh:0 4px 16px rgba(0,0,0,.35);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#0a2d1a,#1f7a3a);color:#fff;padding:34px 18px 30px}
+.in{max-width:1200px;margin:0 auto}
+header h1{font-size:clamp(24px,4.2vw,38px);line-height:1.15;margin:8px 0 10px}
+header p{max-width:760px;margin:0 0 14px;opacity:.92}
+.brand{font-weight:800;letter-spacing:2px;background:rgba(255,255,255,.15);display:inline-block;padding:4px 12px;border-radius:20px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chips span{background:rgba(255,255,255,.14);padding:4px 11px;border-radius:16px;font-size:13px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--g9);box-shadow:var(--sh)}
+.btn.g{background:var(--g7);color:#fff}.btn.o{background:transparent;color:#fff;border:2px solid #fff}
+.btn.s{padding:6px 11px;font-size:13px;background:var(--g1);color:var(--g7);box-shadow:none}
+section{padding:26px 16px}
+h2{color:var(--g7);font-size:22px;margin:0 0 14px}
+h3{margin:0 0 8px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:var(--sh);margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.q{border-left:5px solid var(--g5);background:var(--g1);padding:12px 16px;border-radius:10px;font-style:italic}
+.f{font-size:20px;text-align:center;background:var(--g1);border-radius:10px;padding:10px;margin:8px 0;font-family:Georgia,serif;overflow-x:auto}
+.lay{display:grid;gap:18px;grid-template-columns:330px 1fr;align-items:start}
+aside{position:sticky;top:10px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.mode button{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.mode button.on{background:var(--g7);border-color:var(--g7);color:#fff}
+.ctl{margin-bottom:14px}.ctl label{font-weight:600;font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.rw{display:flex;align-items:center;gap:8px}
+.rw button{flex:0 0 34px;height:34px;border-radius:50%;border:0;background:var(--g7);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+input[type=range]{flex:1;accent-color:var(--g5);min-width:0}
+input[type=number]{width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+.kp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.kp div{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--g5);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}
+.kp small{color:var(--mut);display:block}.kp b{font-size:20px;color:var(--g7)}.kp em{font-size:12px;color:var(--mut);font-style:normal;display:block}
+canvas{width:100%;height:340px;display:block;border:1px solid var(--bd);border-radius:12px;touch-action:pan-y;cursor:crosshair}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;align-items:center}.tb small{color:var(--mut)}
+.steps p{margin:6px 0;padding:6px 10px;background:var(--g1);border-radius:8px;overflow-x:auto;font-family:Georgia,serif}
+.tw{overflow:auto;max-height:340px}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bd);font-size:14px}th:first-child,td:first-child{text-align:left}
+th{background:var(--g9);color:#fff;position:sticky;top:0}
+tr.hit td{background:var(--g1);font-weight:700}
+.warn{background:#fff3cd;color:#664d03;padding:10px 14px;border-radius:10px}
+footer{text-align:center;color:var(--mut);padding:20px;font-size:13px}
+.ib{background:none;border:0;cursor:pointer;color:var(--g7);font-size:16px;padding:0 4px}
+.hlp{display:none;font-size:12px;background:var(--g1);border-radius:8px;padding:8px;margin-top:6px;color:var(--tx)}.hlp.on{display:block}
+.eq{background:var(--g1);border-left:5px solid var(--g5);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.int{background:var(--g1);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14px}
+.btn.r{width:100%;margin-top:8px;background:transparent;border:2px solid var(--g7);color:var(--g7);box-shadow:none}
+.hero{background:linear-gradient(135deg,var(--g9),var(--g7));color:#fff;border:0}
+.hero small{opacity:.85;letter-spacing:1px;text-transform:uppercase;font-size:12px;display:block}
+.hero .big{font-size:clamp(46px,8vw,70px);font-weight:800;line-height:1.05;margin:4px 0}.hero .big span{font-size:.33em;font-weight:600;opacity:.9}
+.hero em{display:block;font-style:normal;opacity:.92}
+.hgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px}
+.hgrid div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}.hgrid b{font-size:19px;display:block}
+.stp{display:flex;gap:12px;align-items:flex-start;background:var(--g1);border-left:5px solid var(--g5);border-radius:12px;padding:10px 14px;margin:8px 0}
+.stp .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--g7);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.stp div{min-width:0}.stp b{display:block;font-size:14px}.stp code{font-family:Georgia,serif;font-size:16px;display:block;overflow-x:auto}
+.stp.fin{background:var(--g7);color:#fff;border-left-color:var(--acc)}.stp.fin .n{background:#fff;color:var(--g7)}
+.ic{border-top:5px solid var(--g5);margin-bottom:0}.ic h3{color:var(--g7)}.ic p{margin:0}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}.lg i{font-style:normal;color:var(--acc);font-weight:700}
+@media(max-width:860px){.lay{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<span class="brand">🥬 FRESKO S.A.S.</span>
+<h1>Simulador de crecimiento de ventas con funciones logarítmicas</h1>
+<p>Proyecto académico para FRESKO S.A.S. orientado a la aplicación de funciones exponenciales y logarítmicas para el análisis del crecimiento de ventas.</p>
+<div class="chips"><span>Carlos Ortiz</span><span>Cristian González</span><span>Camila Sánchez</span><span>Miguel Gerardino</span><span>Leidy Caballero</span><span>Ferggy Eugenio</span></div>
+<button class="btn" onclick="document.getElementById('sim').scrollIntoView()">Ir al simulador</button>
+<button class="btn o" onclick="makePDF()">Descargar informe PDF</button>
+<span id="pmsg" style="margin-left:10px;font-size:13px"></span>
+</div></header>
+
+<section id="prob"><div class="in"><h2>Situación problema</h2>
+<div class="grid" style="margin-bottom:16px"><div class="card ic"><h3>Situación problema</h3><p>FRESKO S.A.S. presenta un crecimiento constante en sus ventas.</p></div><div class="card ic"><h3>Necesidad</h3><p>Una herramienta que permita analizar diferentes escenarios comerciales.</p></div><div class="card ic" style="border-top-color:var(--acc)"><h3>Objetivo</h3><p>Determinar cuánto tiempo tardará en alcanzar metas específicas de ventas.</p></div></div>
+<div class="card">
+<h3>Pregunta problema</h3><p class="q">“¿Cuánto tiempo necesita FRESKO para alcanzar una meta de ventas determinada teniendo en cuenta sus ventas iniciales y el porcentaje de crecimiento mensual?”</p><p>Enfoque del proyecto: el eje del simulador es la <b>función logarítmica</b>, que permite calcular el tiempo. La función exponencial se presenta solo como antecedente matemático que justifica de dónde surge la fórmula.</p></div>
+
+<h2>Fundamentos matemáticos</h2>
+<div class="grid">
+<div class="card"><h3>Antecedente: función exponencial</h3><div class="f">I(t) = I<sub>0</sub>(1 + r)<sup>t</sup></div><p>Es el punto de partida del modelo: describe ventas que aumentan un porcentaje fijo cada mes. Su único papel aquí es explicar de dónde surge la fórmula logarítmica.</p></div>
+<div class="card"><h3>Función logarítmica (eje del simulador)</h3><div class="f">t = log(I<sub>meta</sub> / I<sub>0</sub>) / log(1 + r)</div><p>Es la inversa de la exponencial: en lugar de preguntar “¿cuánto venderé en t meses?”, pregunta “¿cuántos meses necesito para llegar a la meta?”.</p></div>
+<div class="card"><h3>Variables</h3><p><b>I(t):</b> ventas (productos o COP) en el mes t.<br><b>I₀:</b> valor inicial de ventas.<br><b>I_meta:</b> objetivo comercial.<br><b>r:</b> crecimiento mensual en forma decimal (20 % = 0,20).<br><b>t:</b> tiempo en meses.</p></div>
+<div class="card"><h3>¿Por qué el logaritmo da el tiempo?</h3><p>En I<sub>meta</sub> = I<sub>0</sub>(1+r)<sup>t</sup> el tiempo está en el exponente. El logaritmo “baja” el exponente: log(a<sup>t</sup>) = t·log(a). Así se despeja t de forma exacta, sin ensayo y error.</p></div>
+<div class="card"><h3>Aplicación empresarial</h3><p>Permite planear metas, comparar escenarios de crecimiento, dimensionar inventario y producción, y decidir con anticipación cuándo se cumplirán los objetivos de ventas de FRESKO S.A.S.</p></div>
+</div></div></section>
+
+<section id="sim"><div class="in"><h2>Simulador</h2>
+<div class="lay">
+<aside class="card"><h3>Datos del simulador</h3>
+<div class="mode"><button id="m1" onclick="setMode(1)">📦 Meta por productos</button><button id="m2" onclick="setMode(2)">💰 Meta por ingresos</button></div>
+<div id="ctl"></div>
+<button class="btn g" style="width:100%" onclick="document.getElementById('comp').scrollIntoView()">Comparar escenarios ↓</button>
+<button class="btn r" onclick="resetAll()">↺ Restablecer datos iniciales</button>
+</aside>
+<div>
+<div class="card hero" id="hero"></div>
+<div class="eq" id="eq"></div>
+<div class="kp" id="kp"></div>
+<div class="card" id="eff"></div>
+<div class="card"><h3>Función logarítmica: el tiempo como incógnita, t = log(I_meta/I₀) / log(1+r)</h3><div class="tb" id="vx" style="margin:0 0 8px"></div><canvas id="c2"></canvas><div class="lg"><span>● Escenario actual</span><span><i>┄</i> Líneas guía</span><span>Pasa el cursor para ver valores</span></div><div class="tb" id="t2"></div><div class="int" id="i2"></div></div>
+<div class="card"><h3>Curva de crecimiento de ventas (antecedente): I(t) = I₀(1+r)ᵗ</h3><canvas id="c1"></canvas><div class="lg"><span>● Inicio</span><span>● Meta alcanzada</span><span><i>┄</i> Línea de la meta</span><span>Pasa el cursor para ver valores</span></div><div class="tb" id="t1"></div><div class="int" id="i1"></div></div>
+
+<div class="card steps"><h3>Procedimiento Matemático Paso a Paso</h3><div id="steps"></div></div>
+<div class="card"><h3>Crecimiento mes a mes</h3><div class="tw" id="tbl"></div></div>
+<div class="card"><h3>Interpretación empresarial</h3><div id="ana"></div></div>
+</div></div></div></section>
+
+<section id="comp"><div class="in"><h2>Comparador de escenarios</h2>
+<div class="card"><div class="tb" style="margin:0 0 12px"><button class="btn s" onclick="saveSc(0)">Guardar actual en Escenario 1</button><button class="btn s" onclick="saveSc(1)">Guardar en Escenario 2</button><button class="btn s" onclick="saveSc(2)">Guardar en Escenario 3</button><button class="btn s" onclick="SC=[null,null,null];cmp()">Limpiar</button></div>
+<div class="tw"><table id="cmp"></table></div></div></div></section>
+<footer>FRESKO S.A.S. · Proyecto académico de matemáticas · Funciones exponenciales y logarítmicas</footer>
+
+<script>
+/* ===== Utilidades y estado ===== */
+const $=s=>document.querySelector(s);
+const nf=(n,d=0)=>Number(n).toLocaleString('es-CO',{maximumFractionDigits:d});
+// Configuración de los dos modos: etiquetas y rangos [min,max,paso] de los sliders
+const MODES={1:{name:'Meta por cantidad de productos',cur:0,lab:['Ventas iniciales (productos)','Meta de productos'],cfg:[[10,5000,10],[50,50000,50]]},
+2:{name:'Meta por ingresos económicos',cur:1,lab:['Ingresos iniciales (COP)','Meta comercial (COP)'],cfg:[[100000,50000000,100000],[500000,500000000,500000]]}};
+// Valores predeterminados (precio promedio por producto = $10.000 COP; ambos modos sincronizados)
+const DEF={1:{ini:500,meta:2000,r:20,price:10000},2:{ini:5e6,meta:2e7,r:20,price:10000}};
+const ST={mode:1,vx:'meta',v:JSON.parse(JSON.stringify(DEF))};
+let SC=[null,null,null],R=null,LAST=null,EFFECT='';
+const money=(n,m)=>MODES[m].cur?'$'+nf(n)+' COP':nf(n)+' productos';
+const short=(n,m)=>MODES[m].cur?'$'+nf(n):nf(n);
+
+/* ===== Modelo matemático ===== */
+// Función logarítmica central: t = log(I_meta/I0) / log(1+r)
+const T=(ini,meta,r)=>Math.log(meta/ini)/Math.log(1+r/100);
+function calc(s,mode){
+ const g=1+s.r/100,ok=s.meta>s.ini&&s.ini>0&&s.r>0;
+ const p=s.price>0?s.price:1;
+ const o={...s,price:p,mode,g,ok,at:x=>s.ini*Math.pow(g,x),
+  prodIni:mode==1?s.ini:s.ini/p,prodMeta:mode==1?s.meta:s.meta/p,copIni:mode==1?s.ini*p:s.ini,copMeta:mode==1?s.meta*p:s.meta};
+ if(ok){ // t = log(Imeta/I0)/log(1+r)
+  o.k=s.meta/s.ini;o.t=Math.log(o.k)/Math.log(g);o.n=Math.ceil(o.t);
+  o.fin=o.at(o.n);o.diff=o.fin-s.meta;o.acum=(o.k-1)*100;
+  o.date=new Date();o.date.setMonth(o.date.getMonth()+o.n);
+  o.dt=o.date.toLocaleDateString('es-CO',{month:'long',year:'numeric'});
+ }
+ return o;
+}
+const mult=k=>k==2?'duplicar':k==3?'triplicar':k==4?'cuadruplicar':'multiplicar por '+nf(k,2);
+function heroHtml(o){const m=o.mode;if(!o.ok)return '<small>Resultado principal</small><em style="font-size:18px;margin-top:6px">Ingresa una meta mayor que las ventas iniciales para calcular el tiempo.</em>';
+ return `<small>Resultado principal</small><div class="big">${nf(o.t,1)} <span>meses</span></div><em>Tiempo necesario para alcanzar la meta · Mes ${o.n} (${o.dt})</em><div class="hgrid"><div><small>Meta establecida</small><b>${money(o.meta,m)}</b></div><div><small>${MODES[m].cur?'Ingresos iniciales':'Ventas iniciales'}</small><b>${money(o.ini,m)}</b></div><div><small>Crecimiento mensual</small><b>${nf(o.r,2)} %</b></div></div>`}
+function sens(o,d){const r=Math.max(.5,o.r+d);return{r,t:T(o.ini,o.meta,r)}}
+function eqLine(o){return o.mode==1?`${nf(o.prodMeta)} productos × $${nf(o.price)} = $${nf(o.copMeta)} COP`:`$${nf(o.copMeta)} ÷ $${nf(o.price)} = ${nf(o.prodMeta,1)} productos`}
+function eqHtml(o){const p=nf(o.price);
+ if(o.mode==1)return `<b>Equivalencia en COP</b> (precio promedio $${p} por producto)<br>${nf(o.ini)} productos × $${p} = <b>$${nf(o.copIni)}</b> · Meta: ${nf(o.meta)} productos × $${p} = <b>$${nf(o.copMeta)}</b>`;
+ return `<b>Equivalencia en productos</b> (precio promedio $${p} por producto)<br>$${nf(o.ini)} ÷ $${p} = <b>${nf(o.prodIni,1)} productos</b> · Meta: $${nf(o.meta)} ÷ $${p} = <b>${nf(o.prodMeta,1)} productos</b>`}
+function effHtml(o){if(!o.ok)return '<h3>Efecto del crecimiento mensual</h3><p>Ingresa una meta mayor que las ventas iniciales.</p>';
+ const rows=[-5,0,5,10].map(d=>{const r2=Math.max(.5,o.r+d),t=T(o.ini,o.meta,r2),df=t-o.t;return `<tr class="${d==0?'hit':''}"><td>${nf(r2,1)} %${d==0?' (actual)':''}</td><td>${nf(t,2)} meses</td><td>${d==0?'—':(df>0?'+':'')+nf(df,2)+' meses'}</td></tr>`}).join('');
+ return `<h3>⭐ Efecto del crecimiento mensual</h3><p>${EFFECT||'Mueve el control “Crecimiento mensual” y observa cómo cambia el tiempo calculado.'}</p><p>El crecimiento r está en el denominador log(1+r): a mayor r, menor tiempo; a menor r, mayor tiempo.</p><div class="tw" style="max-height:none"><table style="min-width:300px"><thead><tr><th>Crecimiento</th><th>Tiempo</th><th>Cambio</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function int1(o){if(!o.ok)return 'Ingresa datos válidos para ver la interpretación.';
+ return `<b>Interpretación:</b> con una venta inicial de ${money(o.ini,o.mode)} y un crecimiento mensual del ${nf(o.r,2)} %, FRESKO necesitará aproximadamente ${nf(o.t,1)} meses para alcanzar una meta de ${money(o.meta,o.mode)}. Esta curva es solo el antecedente: muestra cómo crecen las ventas y dónde cruzan la meta; el valor exacto de ese cruce lo entrega la función logarítmica.`}
+function int2(o){if(!o.ok)return 'Ingresa una meta mayor que las ventas iniciales para ver la interpretación.';
+ const m=o.mode,v=ST.vx,h=`<b>Interpretación:</b> con una venta inicial de ${money(o.ini,m)} y un crecimiento mensual del ${nf(o.r,2)} %, FRESKO necesitará aproximadamente ${nf(o.t,1)} meses para alcanzar una meta de ${money(o.meta,m)}. `;let x;
+ if(v=='meta'){x=`Si la meta se duplicara a ${money(o.meta*2,m)}, el tiempo sería ${nf(T(o.ini,o.meta*2,o.r),1)} meses: cada vez que la meta se duplica se suman ${nf(Math.log(2)/Math.log(o.g),1)} meses.`}
+ else if(v=='ini'){const t2=T(o.ini*2,o.meta,o.r);x=`Si las ventas iniciales se duplicaran a ${money(o.ini*2,m)}, `+(t2>0?`el tiempo bajaría a ${nf(t2,1)} meses.`:'la meta se alcanzaría de inmediato.')}
+ else{const u=sens(o,5),d=sens(o,-5);x=`Con ${nf(u.r,1)} % el tiempo bajaría a ${nf(u.t,1)} meses; con ${nf(d.r,1)} % subiría a ${nf(d.t,1)} meses.`}
+ return h+x+' La función logarítmica permite encontrar el tiempo necesario cuando el tiempo es la incógnita del problema.'}
+function analysis(o){
+ if(!o.ok)return ['La meta debe ser mayor que las ventas iniciales y el crecimiento mensual mayor que 0 % para poder calcular el tiempo.'];
+ const m=o.mode,u=sens(o,5),d=sens(o,-5);
+ return [`Con unas ventas iniciales de ${money(o.ini,m)}, una meta de ${money(o.meta,m)} y un crecimiento mensual del ${nf(o.r,2)} %, FRESKO necesitará aproximadamente ${nf(o.t,1)} meses para alcanzar el objetivo planteado.`,
+ `Si el crecimiento mensual aumentara, el tiempo necesario disminuiría (con ${nf(u.r,1)} % serían ${nf(u.t,1)} meses). Si el crecimiento mensual disminuyera, el tiempo requerido sería mayor (con ${nf(d.r,1)} % serían ${nf(d.t,1)} meses).`,
+ `Equivalencia comercial de la meta: ${eqLine(o)}. Como las ventas se miden por meses completos, la meta se cumple en el mes ${o.n} (${o.dt}).`,
+ `Respuesta a la pregunta problema: el tiempo se calcula con la función logarítmica t = log(I_meta/I₀)/log(1+r), porque el tiempo es la incógnita que aparece en el exponente de la función exponencial.`]}
+function analysisOld(o){
+ if(!o.ok)return 'La meta debe ser mayor que el valor inicial y el crecimiento debe ser positivo para poder calcular el tiempo.';
+ const a=MODES[o.mode].cur?'unos ingresos iniciales de '+money(o.ini,o.mode):'una venta inicial de '+money(o.ini,o.mode);
+ return [`Con ${a} y un crecimiento del ${nf(o.r,2)}% mensual, FRESKO S.A.S. alcanzará una meta de ${money(o.meta,o.mode)} aproximadamente en ${nf(o.t,1)} meses. Esto demuestra que la función logarítmica permite determinar el tiempo necesario para alcanzar una meta cuando el crecimiento es exponencial.`,
+ `Como las ventas se miden por meses completos, la meta se cumple en el mes ${o.n} (${o.dt}), con ${money(o.fin,o.mode)}, es decir ${money(o.diff,o.mode)} por encima del objetivo. En total se requiere un crecimiento acumulado de ${nf(o.acum,1)}% sobre el valor inicial.`];
+}
+function concl(o){
+ if(!o.ok)return ['No fue posible calcular conclusiones: la meta debe superar las ventas iniciales.'];
+ const u=sens(o,5),d=sens(o,-5);
+ return [`El modelo demuestra que, con un crecimiento mensual del ${nf(o.r,2)} %, FRESKO S.A.S. necesitará aproximadamente ${nf(o.t,1)} meses para ${mult(+o.k.toFixed(2))} sus ${MODES[o.mode].cur?'ingresos':'ventas'} iniciales, pasando de ${money(o.ini,o.mode)} a ${money(o.meta,o.mode)} (equivalentes a $${nf(o.copIni)} y $${nf(o.copMeta)} COP con un precio promedio de $${nf(o.price)} por producto).`,
+ `El crecimiento mensual es una variable decisiva: con ${nf(u.r,1)} % el tiempo bajaría a ${nf(u.t,1)} meses y con ${nf(d.r,1)} % subiría a ${nf(d.t,1)} meses.`,
+ 'La función logarítmica permite despejar el tiempo cuando este es la incógnita; la función exponencial solo justifica el modelo. Esto evidencia su utilidad en la planeación empresarial y en la toma de decisiones.'];
+}
+function conclOld(o){
+ if(!o.ok)return 'No fue posible calcular conclusiones: la meta debe superar el valor inicial.';
+ return `El modelo demuestra que para una tasa de crecimiento mensual del ${nf(o.r,2)}%, la empresa FRESKO S.A.S. necesitará aproximadamente ${nf(o.t,1)} meses para ${mult(+o.k.toFixed(2))} sus ${MODES[o.mode].cur?'ingresos':'ventas'} iniciales (de ${money(o.ini,o.mode)} a ${money(o.meta,o.mode)}). Esto evidencia la utilidad de las funciones logarítmicas en la planeación empresarial y en la toma de decisiones.`;
+}
+
+/* ===== Controles (botones +/- , sliders y campos numéricos) ===== */
+let DEFS=[];
+function buildCtl(){
+ const M=MODES[ST.mode];
+ DEFS=[['ini',M.lab[0],...M.cfg[0]],['meta',M.lab[1],...M.cfg[1]],['r','⭐ Crecimiento mensual (%)',0.5,100,0.5],['price','Precio promedio por producto (COP)',500,200000,500]];
+ $('#ctl').innerHTML=DEFS.map(d=>`<div class="ctl"><label>${d[1]}</label><div class="rw"><button data-k="${d[0]}" data-s="-1" aria-label="menos">−</button><input type="range" data-k="${d[0]}" min="${d[2]}" max="${d[3]}" step="${d[4]}"><button data-k="${d[0]}" data-s="1" aria-label="más">+</button></div><input type="number" data-k="${d[0]}" min="0" step="any"></div>`).join('');
+ $('#m1').className=ST.mode==1?'on':'';$('#m2').className=ST.mode==2?'on':'';
+ sync();
+}
+function sync(){const v=ST.v[ST.mode];document.querySelectorAll('#ctl [data-k]').forEach(e=>{if(e.tagName==='INPUT'&&e!==document.activeElement)e.value=v[e.dataset.k]})}
+$('#ctl').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||e.target.tagName!=='INPUT')return;ST.v[ST.mode][k]=+e.target.value||0;link();sync();update()});
+$('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=DEFS.find(x=>x[0]===b.dataset.k),v=ST.v[ST.mode];v[d[0]]=Math.max(d[4],+(v[d[0]]+ +b.dataset.s*d[4]).toFixed(4));link();sync();update()});
+// Mantiene sincronizados los dos modos mediante el precio promedio por producto
+function link(){const a=ST.v[ST.mode],b=ST.v[ST.mode==1?2:1],p=a.price>0?a.price:1;b.r=a.r;b.price=a.price;
+ if(ST.mode==1){b.ini=a.ini*p;b.meta=a.meta*p}else{b.ini=Math.round(a.ini/p*100)/100;b.meta=Math.round(a.meta/p*100)/100}}
+function setMode(m){ST.mode=m;LAST=null;EFFECT='';buildCtl();update(true)}
+function resetAll(){ST.v=JSON.parse(JSON.stringify(DEF));ST.vx='meta';LAST=null;EFFECT='';buildCtl();update(true)}
+
+/* ===== Gráficas interactivas (canvas: zoom, desplazamiento, coordenadas, puntos manuales) ===== */
+const PAD={l:66,r:16,t:16,b:44};
+function pal(){const c=getComputedStyle(document.documentElement);const g=n=>c.getPropertyValue(n).trim();return{bg:g('--card'),tx:g('--tx'),mut:g('--mut'),grid:g('--grid'),pri:g('--g5'),acc:g('--acc')}}
+const PRINT={bg:'#ffffff',tx:'#14301f',mut:'#5f7667',grid:'#e3ece1',pri:'#1f7a3a',acc:'#e8870e'};
+function nice(s){const p=Math.pow(10,Math.floor(Math.log10(s))),f=s/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
+function ticks(a,b){const s=nice((b-a)/6),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(10));return o}
+const tk=v=>Math.abs(v)>=1e6?nf(v/1e6,2)+' M':nf(v,Math.abs(v)<10?2:0);
+function paint(ctx,W,H,S,V,p,pins,hov){
+ const {l,r,t,b}=PAD,pw=W-l-r,ph=H-t-b;
+ const X=x=>l+(x-V.x0)/(V.x1-V.x0)*pw,Y=y=>t+ph-(y-V.y0)/(V.y1-V.y0)*ph;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
+ ctx.font='11px system-ui,Helvetica,Arial,sans-serif';ctx.lineWidth=1;ctx.fillStyle=p.mut;
+ ticks(V.x0,V.x1).forEach(v=>{const x=X(v);ctx.strokeStyle=p.grid;ctx.beginPath();ctx.moveTo(x,t);ctx.lineTo(x,t+ph);ctx.stroke();ctx.textAlign='center';ctx.fillText(tk(v),x,t+ph+15)});
+ ticks(V.y0,V.y1).forEach(v=>{const y=Y(v);ctx.strokeStyle=p.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(l+pw,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(tk(v),l-6,y+4)});
+ ctx.strokeStyle=p.mut;ctx.strokeRect(l,t,pw,ph);
+ ctx.textAlign='center';ctx.fillText(S.xn,l+pw/2,H-6);ctx.save();ctx.translate(13,t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(S.yn,0,0);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(l,t,pw,ph);ctx.clip();
+ ctx.strokeStyle=p.pri;ctx.lineWidth=2.5;ctx.beginPath();let on=0,lx=l;
+ for(let px=l;px<=l+pw;px+=2){const x=V.x0+(px-l)/pw*(V.x1-V.x0),y=S.f(x);if(!isFinite(y)){on=0;continue}on?ctx.lineTo(px,Y(y)):ctx.moveTo(px,Y(y));on=1;lx=px}ctx.stroke();if(S.fill&&on){const yb=Y(Math.max(V.y0,0));ctx.lineTo(lx,yb);ctx.lineTo(l,yb);ctx.closePath();ctx.globalAlpha=.13;ctx.fillStyle=p.pri;ctx.fill();ctx.globalAlpha=1}
+ ctx.setLineDash([6,4]);ctx.strokeStyle=p.acc;ctx.lineWidth=1.5;
+ if(S.hl!=null){ctx.beginPath();ctx.moveTo(l,Y(S.hl));ctx.lineTo(l+pw,Y(S.hl));ctx.stroke()}
+ if(S.vl!=null){ctx.beginPath();ctx.moveTo(X(S.vl),t);ctx.lineTo(X(S.vl),t+ph);ctx.stroke()}
+ ctx.restore();ctx.setLineDash([]);
+ const dot=(x,y,lab,c)=>{const px=X(x),py=Y(y);if(px<l||px>l+pw||py<t||py>t+ph)return;ctx.globalAlpha=.22;ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,14,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.strokeStyle=p.bg;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,7,0,7);ctx.fill();ctx.stroke();
+  ctx.font='bold 11px system-ui,Helvetica,Arial,sans-serif';const w=ctx.measureText(lab).width+12;let bx=Math.min(Math.max(px+8,l),l+pw-w),by=Math.max(py-26,t);
+  ctx.fillStyle=p.bg;ctx.globalAlpha=.88;ctx.fillRect(bx,by,w,20);ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1;ctx.strokeRect(bx,by,w,20);ctx.fillStyle=p.tx;ctx.textAlign='left';ctx.fillText(lab,bx+6,by+14)};
+ (S.marks||[]).forEach(m=>dot(m.x,m.y,m.l,p.acc));
+ (pins||[]).forEach(x=>{const y=S.f(x);if(isFinite(y))dot(x,y,`(${S.fx(x)} ; ${S.fy(y)})`,p.tx)});
+ if(hov!=null){const y=S.f(hov);if(isFinite(y)){ctx.setLineDash([3,3]);ctx.strokeStyle=p.mut;ctx.beginPath();ctx.moveTo(X(hov),t);ctx.lineTo(X(hov),t+ph);ctx.stroke();ctx.setLineDash([]);dot(hov,y,`${S.xn.split(' ')[0]}: ${S.fx(hov)} | ${S.fy(y)}`,p.pri)}}
+}
+function mkChart(id,tid,spec){
+ const cv=$(id),c={cv,view:null,pins:[],hov:null,spec};
+ const draw=()=>{const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);if(!c.view)c.view={...spec().dom};paint(x,W,H,spec(),c.view,pal(),c.pins,c.hov)};
+ c.draw=draw;c.reset=()=>{c.view=null;c.pins=[];draw()};
+ const dx=px=>{const V=c.view,pw=cv.clientWidth-PAD.l-PAD.r;return V.x0+(px-PAD.l)/pw*(V.x1-V.x0)};
+ const dy=py=>{const V=c.view,ph=cv.clientHeight-PAD.t-PAD.b;return V.y1-(py-PAD.t)/ph*(V.y1-V.y0)};
+ const zoom=(k,ax,ay)=>{const V=c.view;V.x0=ax-(ax-V.x0)*k;V.x1=ax+(V.x1-ax)*k;V.y0=ay-(ay-V.y0)*k;V.y1=ay+(V.y1-ay)*k;draw()};
+ let dr=null;
+ cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();dr={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect(),px=e.clientX-b.left;
+  if(dr){const ddx=e.clientX-dr.x,ddy=e.clientY-dr.y;if(Math.abs(ddx)+Math.abs(ddy)>3)dr.m=1;if(dr.m){const V=c.view,pw=b.width-PAD.l-PAD.r,ph=b.height-PAD.t-PAD.b,sx=ddx/pw*(V.x1-V.x0),sy=ddy/ph*(V.y1-V.y0);V.x0-=sx;V.x1-=sx;V.y0+=sy;V.y1+=sy;dr.x=e.clientX;dr.y=e.clientY}}
+  c.hov=dx(px);draw()});
+ cv.addEventListener('pointerup',e=>{if(dr&&!dr.m){const b=cv.getBoundingClientRect();c.pins.push(dx(e.clientX-b.left));if(c.pins.length>5)c.pins.shift();draw()}dr=null});
+ cv.addEventListener('pointerleave',()=>{c.hov=null;draw()});
+ cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();zoom(Math.exp(e.deltaY*.0015),dx(e.clientX-b.left),dy(e.clientY-b.top))},{passive:false});
+ cv.addEventListener('dblclick',c.reset);
+ $(tid).innerHTML='<button class="btn s" data-a="in">＋ Zoom</button><button class="btn s" data-a="out">－ Zoom</button><button class="btn s" data-a="rs">⟲ Restablecer</button><button class="btn s" data-a="cl">Borrar puntos</button><small>Arrastra para desplazar · rueda para zoom · clic para fijar un punto</small>';
+ $(tid).onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(!c.view)draw();const V=c.view,mx=(V.x0+V.x1)/2,my=(V.y0+V.y1)/2;if(a=='in')zoom(.7,mx,my);if(a=='out')zoom(1.4,mx,my);if(a=='rs')c.reset();if(a=='cl'){c.pins=[];draw()}};
+ return c;
+}
+// Especificaciones de cada gráfica según el resultado actual
+function spec1(o=R){const m=o.mode;if(!o.ok)return{f:x=>o.at(x),xn:'Tiempo (meses)',yn:'Ventas',dom:{x0:0,x1:12,y0:0,y1:o.ini*3||10},fx:x=>nf(x,2)+' m',fy:y=>short(y,m)};
+ return{f:o.at,fill:1,xn:'Tiempo (meses)',yn:MODES[m].cur?'Ingresos (COP)':'Productos',dom:{x0:0,x1:o.t*1.3,y0:0,y1:o.meta*1.15},hl:o.meta,vl:o.t,fx:x=>nf(x,2)+' m',fy:y=>short(y,m),
+ marks:[{x:0,y:o.ini,l:'Inicio: '+short(o.ini,m)},{x:o.t,y:o.meta,l:`Meta alcanzada: ${nf(o.t,2)} m · ${short(o.meta,m)}`}]}}
+// Gráfica logarítmica: tiempo t en función de la meta, las ventas iniciales o el crecimiento mensual
+function spec2(o=R){const m=o.mode,v=ST.vx,cur=MODES[m].cur;
+ const N={meta:cur?'Meta (COP)':'Meta (productos)',ini:cur?'Ingresos iniciales (COP)':'Ventas iniciales (productos)',r:'Crecimiento mensual (%)'}[v];
+ const base={xn:N,yn:'Tiempo t (meses)',fy:y=>nf(y,2)+' m',fx:v=='r'?x=>nf(x,1)+' %':x=>short(x,m)};
+ if(!o.ok)return{...base,f:x=>NaN,dom:{x0:0,x1:10,y0:0,y1:10}};
+ const f={meta:x=>x>0?T(o.ini,x,o.r):NaN,ini:x=>x>0?T(x,o.meta,o.r):NaN,r:x=>x>0?T(o.ini,o.meta,x):NaN}[v],cx={meta:o.meta,ini:o.ini,r:o.r}[v];
+ const dom={meta:{x0:o.ini*.5,x1:o.meta*1.6,y0:-o.t*.2,y1:f(o.meta*1.6)*1.1},ini:{x0:o.meta*.03,x1:o.meta*1.1,y0:-o.t*.2,y1:Math.min(f(o.meta*.03),o.t*4)},r:{x0:.5,x1:Math.max(o.r*2.2,40),y0:0,y1:Math.min(f(.5),o.t*3.5)}}[v];
+ return{...base,f,dom,hl:o.t,vl:cx,marks:[{x:cx,y:o.t,l:`Escenario actual: ${base.fx(cx)} → ${nf(o.t,2)} m`}]}}
+function spec2Old(o=R){const m=o.mode;if(!o.ok)return{f:x=>x>0?Math.log(x/o.ini)/Math.log(o.g):NaN,xn:'Ventas',yn:'Tiempo (meses)',dom:{x0:0,x1:o.ini*3||10,y0:-1,y1:12},fx:x=>short(x,m),fy:y=>nf(y,2)+' m'};
+ return{f:x=>x>0?Math.log(x/o.ini)/Math.log(o.g):NaN,xn:MODES[m].cur?'Ingresos (COP)':'Productos',yn:'Tiempo t (meses)',dom:{x0:o.ini*.4,x1:o.meta*1.2,y0:-o.t*.2,y1:o.t*1.25},hl:o.t,vl:o.meta,fx:x=>short(x,m),fy:y=>nf(y,2)+' m',
+ marks:[{x:o.ini,y:0,l:'Inicio: '+short(o.ini,m)},{x:o.meta,y:o.t,l:`Meta: ${short(o.meta,m)} → t = ${nf(o.t,2)} m`}]}}
+let C1,C2;
+
+/* ===== Actualización de resultados ===== */
+function update(resetView=true){
+ R=calc(ST.v[ST.mode],ST.mode);const m=R.mode;
+ $('#kp').innerHTML=R.ok?`<div><small>Tiempo calculado</small><b>${nf(R.t,2)} meses</b><em>t = log(I_meta/I₀)/log(1+r)</em></div>
+ <div><small>Mes estimado de cumplimiento</small><b>Mes ${R.n}</b><em>${R.dt}</em></div>
+ <div><small>Crecimiento acumulado <button class="ib" aria-label="¿Qué significa?" onclick="this.closest('div').querySelector('.hlp').classList.toggle('on')">ⓘ</button></small><b>+${nf(R.acum,1)}%</b><em>Para llegar a la meta, las ventas deben crecer ${nf(R.acum,1)} % respecto al valor inicial.</em><span class="hlp">Representa cuánto aumentó la meta respecto al valor inicial: (meta − inicial) ÷ inicial × 100 = (${nf(R.meta)} − ${nf(R.ini)}) ÷ ${nf(R.ini)} × 100 = ${nf(R.acum,1)} %.<br>Ejemplo: ventas iniciales de 500 productos y meta de 2.000 → (2.000 − 500) ÷ 500 × 100 = 300 %.</span></div>
+ <div><small>Diferencia respecto a la meta</small><b>+${short(R.diff,m)}</b><em>${MODES[m].cur?'COP':'productos'} sobrantes al cierre del mes ${R.n}</em></div>`:`<div class="warn" style="grid-column:1/-1">⚠️ La meta debe ser mayor que el valor inicial y el crecimiento mayor que 0 %.</div>`;
+ if(R.ok){const e=a=>nf(a,6),lg=nf(Math.log10(R.k),4),lg2=nf(Math.log10(R.g),4);
+ $('#steps').innerHTML=[['Ecuación original','I<sub>meta</sub> = I<sub>0</sub>(1 + r)<sup>t</sup>'],
+ ['Sustitución de los valores ingresados',`${nf(R.meta)} = ${nf(R.ini)} · (1 + ${nf(R.r/100,4)})<sup>t</sup> = ${nf(R.ini)} · ${nf(R.g,4)}<sup>t</sup>`],
+ ['Aplicación de la función logarítmica',`log(${nf(R.k,4)}) = t · log(${nf(R.g,4)})`],
+ ['Despeje de la variable tiempo',`t = log(I<sub>meta</sub>/I<sub>0</sub>) / log(1+r) = ${lg} / ${lg2}`],
+ ['Resultado final',`t = ${nf(R.t,2)} meses → la meta se cumple en el mes ${R.n} (${R.dt})`]].map((s,i)=>`<div class="stp${i==4?' fin':''}"><span class="n">${i+1}</span><div><b>${s[0]}</b><code>${s[1]}</code></div></div>`).join('')+`<p>Comprobación: I(${nf(R.t,2)}) = ${R.ini}·${nf(R.g,4)}<sup>${nf(R.t,2)}</sup> ≈ ${nf(R.at(R.t))}</p>`;
+ let rows='';const top=Math.min(R.n,120);for(let i=0;i<=top;i++){const v=R.at(i),pv=i?R.at(i-1):v;rows+=`<tr class="${i==R.n?'hit':''}"><td>${i}</td><td>${nf(v,MODES[m].cur?0:1)}</td><td>${i?'+'+nf(v-pv,MODES[m].cur?0:1):'—'}</td><td>+${nf((v/R.ini-1)*100,1)}%</td><td>${v>=R.meta?'✔ Meta alcanzada':'En progreso'}</td></tr>`}
+ $('#tbl').innerHTML=`<table><thead><tr><th>Mes</th><th>${MODES[m].cur?'Ingresos (COP)':'Productos'}</th><th>Incremento</th><th>Acumulado</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table>`+(R.n>120?'<p class="warn">Se muestran los primeros 120 meses.</p>':'');
+ }else{$('#steps').innerHTML='<p>Ajusta los datos para ver el desarrollo.</p>';$('#tbl').innerHTML=''}
+ // Efecto visible del crecimiento mensual sobre el tiempo calculado
+ if(LAST&&LAST.ok&&R.ok&&R.mode===LAST.mode){if(R.ini!==LAST.ini||R.meta!==LAST.meta)EFFECT='';else if(R.r!==LAST.r){const up=R.r>LAST.r;EFFECT=`Al ${up?'aumentar':'disminuir'} el crecimiento mensual de ${nf(LAST.r,1)} % a ${nf(R.r,1)} %, el tiempo necesario ${up?'disminuyó':'aumentó'} de ${nf(LAST.t,2)} a ${nf(R.t,2)} meses.`}}
+ LAST=R;
+ $('#ana').innerHTML=analysis(R).map(t=>`<p>${t}</p>`).join('');
+ $('#eq').innerHTML=eqHtml(R);$('#hero').innerHTML=heroHtml(R);$('#eff').innerHTML=effHtml(R);$('#i1').innerHTML=int1(R);$('#i2').innerHTML=int2(R);
+ $('#vx').innerHTML=[['meta','Variar la meta'],['ini','Variar ventas iniciales'],['r','Variar crecimiento mensual']].map(a=>`<button class="btn s" style="${ST.vx==a[0]?'background:var(--g7);color:#fff':''}" data-v="${a[0]}">${a[1]}</button>`).join('');
+ $('#vx').onclick=e=>{const v=e.target.dataset.v;if(v){ST.vx=v;update()}};
+ if(!C1){C1=mkChart('#c1','#t1',()=>spec1());C2=mkChart('#c2','#t2',()=>spec2())}
+ C1.view=C2.view=null;C1.pins=[];C2.pins=[];C1.draw();C2.draw();
+}
+addEventListener('resize',()=>{C1&&C1.draw();C2&&C2.draw()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{C1&&C1.draw();C2&&C2.draw()});
+
+/* ===== Comparador de escenarios ===== */
+function saveSc(i){if(!R.ok){return}SC[i]={...R};cmp()}
+function cmp(){
+ const base=SC.find(s=>s);
+ const row=(lab,fn)=>`<tr><td>${lab}</td>${SC.map(s=>`<td>${s?fn(s):'—'}</td>`).join('')}</tr>`;
+ $('#cmp').innerHTML=`<thead><tr><th>Concepto</th><th>Escenario 1</th><th>Escenario 2</th><th>Escenario 3</th></tr></thead><tbody>`+
+ row('Modo',s=>s.mode==1?'Productos':'Ingresos')+row('Valor inicial',s=>money(s.ini,s.mode))+row('Meta',s=>money(s.meta,s.mode))+row('Crecimiento mensual',s=>nf(s.r,2)+'%')+
+ row('Tiempo obtenido',s=>`<b>${nf(s.t,2)} meses</b>`)+row('Mes de cumplimiento',s=>'Mes '+s.n)+
+ row('Diferencia porcentual en tiempo',s=>s===base?'Base (0%)':((s.t-base.t)/base.t*100>=0?'+':'')+nf((s.t-base.t)/base.t*100,1)+'% vs. base')+'</tbody>';
+}
+
+/* ===== Informe PDF (generado sin librerías externas) ===== */
+const L1=s=>String(s).replace(/[’‘]/g,"'").replace(/[“”«»]/g,'"').replace(/[–—]/g,'-').replace(/≈/g,'aprox.').replace(/₀/g,'0').replace(/→/g,'->').replace(/[✔⚠️🥬]/g,'').replace(/[^\x00-\xFF]/g,'?');
+function PDFW(){
+ const pages=[],imgs=[],W=595,H=842,M=56,TW=W-2*M,mc=document.createElement('canvas').getContext('2d');let P,y;
+ const wid=(s,z,b)=>{mc.font=(b?'bold ':'')+z+'px Helvetica,Arial,sans-serif';return mc.measureText(s).width};
+ const esc=s=>L1(s).replace(/[\\()]/g,'\\$&'),col=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+ const GR=[31,122,58],TX=[20,48,31],o={
+  page(){P={c:[]};pages.push(P);y=H-M},
+  need(h){if(y-h<M)o.page()},
+  text(x,yy,s,z=11,b=0,c=TX){P.c.push(`BT /F${b?2:1} ${z} Tf ${col(c)} rg ${x} ${yy} Td (${esc(s)}) Tj ET`)},
+  rect(x,yy,w,h,c){P.c.push(`${col(c)} rg ${x} ${yy} ${w} ${h} re f`)},
+  circle(cx,cy,r,c){const k=.5523*r;P.c.push(`${col(c)} rg ${cx+r} ${cy} m ${cx+r} ${cy+k} ${cx+k} ${cy+r} ${cx} ${cy+r} c ${cx-k} ${cy+r} ${cx-r} ${cy+k} ${cx-r} ${cy} c ${cx-r} ${cy-k} ${cx-k} ${cy-r} ${cx} ${cy-r} c ${cx+k} ${cy-r} ${cx+r} ${cy-k} ${cx+r} ${cy} c f`)},
+  para(s,z=11,b=0,c=TX,ind=0){const lh=z*1.45,ln=[];let line='';L1(s).split(/\s+/).forEach(w=>{const t=line?line+' '+w:w;if(wid(t,z,b)>TW-ind&&line){ln.push(line);line=w}else line=t});ln.push(line);ln.forEach(l=>{o.need(lh);y-=lh;o.text(M+ind,y,l,z,b,c)});y-=z*.5},
+  h(s){o.need(60);y-=14;o.rect(M,y-4,4,16,GR);o.text(M+12,y-1,s,14,1,GR);y-=12},
+  img(cv,w,x=M){const bin=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);const h=w*cv.height/cv.width;o.need(h+10);y-=h;imgs.push({b,w:cv.width,h:cv.height});P.c.push(`q ${w} 0 0 ${h} ${x} ${y} cm /Im${imgs.length-1} Do Q`);y-=10},
+  build(){
+   pages.forEach((p,i)=>{if(i){P=p;o.text(W/2-60,28,`FRESKO S.A.S. - Página ${i+1} de ${pages.length}`,9,0,[95,118,103])}});
+   const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a},parts=[],offs=[];let pos=0;
+   const add=d=>{const b=typeof d==='string'?enc(d):d;parts.push(b);pos+=b.length},n=imgs.length,N=4+n+pages.length*2;
+   const obj=(id,s)=>{offs[id]=pos;add(id+' 0 obj\n'+s+'\nendobj\n')};
+   add('%PDF-1.4\n');
+   obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+   obj(2,`<</Type/Pages/Kids[${pages.map((_,i)=>(5+n+2*i)+' 0 R').join(' ')}]/Count ${pages.length}>>`);
+   obj(3,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');
+   obj(4,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>');
+   imgs.forEach((im,i)=>{offs[5+i]=pos;add(`${5+i} 0 obj\n<</Type/XObject/Subtype/Image/Width ${im.w}/Height ${im.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${im.b.length}>>\nstream\n`);add(im.b);add('\nendstream\nendobj\n')});
+   pages.forEach((p,i)=>{const pid=5+n+2*i,s=p.c.join('\n');
+    obj(pid,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>/XObject<<${imgs.map((_,k)=>`/Im${k} ${5+k} 0 R`).join('')}>>>>/Contents ${pid+1} 0 R>>`);
+    obj(pid+1,`<</Length ${s.length}>>\nstream\n${s}\nendstream`)});
+   const xr=pos;add(`xref\n0 ${N+1}\n0000000000 65535 f \n`);for(let i=1;i<=N;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+   add(`trailer\n<</Size ${N+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+   return new Blob(parts,{type:'application/pdf'});
+  },
+  get y(){return y},set y(v){y=v},raw(s){P.c.push(s)},wid,wrap(s,z,b,w){const ln=[];let line='';L1(s).split(/\s+/).forEach(t=>{const u=line?line+' '+t:t;if(wid(u,z,b)>w&&line){ln.push(line);line=t}else line=u});ln.push(line);return ln}
+ };
+ return o;
+}
+function chartImg(spec){const cv=document.createElement('canvas');cv.width=520;cv.height=260;const x=cv.getContext('2d');paint(x,520,260,spec,{...spec.dom},PRINT,[],null);return cv}
+async function makePDF(){
+ const msg=$('#pmsg');msg.textContent='Generando informe…';
+ try{
+ const W=595,H=842,X=40,CW=515,d=PDFW(),o=R,m=o.mode,cu=MODES[m].cur;
+ const DK=[15,61,36],GR=[31,122,58],MD=[46,158,79],LT=[226,242,229],TX=[20,48,31],MU=[95,118,103],WH=[255,255,255],AC=[232,135,14],PL=[200,230,208];
+ const now=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+ const rg=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+ const frame=(x,y,w,h,c)=>d.raw(`${rg(c)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+ const ctr=(s,cx,y,z,b,c)=>d.text(cx-d.wid(L1(s),z,b)/2,y,s,z,b,c);
+ // Encabezado de sección: insignia numerada + título + línea
+ const sec=(n,t,sub)=>{d.need(50);const y=d.y;if(sub)d.text(X+CW-d.wid(L1(sub),8.5,0),y-12,sub,8.5,0,MU);d.rect(X,y-16,24,18,DK);ctr(String(n),X+12,y-11,11,1,WH);d.text(X+32,y-12,t,13,1,DK);d.rect(X+32,y-19,CW-32,1,MD);d.y=y-34};
+ // Tabla con encabezado verde y filas alternadas
+ const table=(x,y,w,cw,head,rows,rh=17)=>{d.rect(x,y-rh,w,rh,GR);let cx=x;head.forEach((h,i)=>{d.text(cx+7,y-rh/2-3.5,h,9.5,1,WH);cx+=cw[i]});
+  rows.forEach((r,j)=>{const yy=y-rh*(j+2);d.rect(x,yy,w,rh,j%2?WH:LT);let cx=x;r.forEach((v,i)=>{d.text(cx+7,yy+rh/2-3.3,v,9.5,i==0?1:0,i==0?DK:TX);cx+=cw[i]})});
+  frame(x,y-rh*(rows.length+1),w,rh*(rows.length+1),MD);return rh*(rows.length+1)};
+ const para=(s,z,c=TX)=>d.wrap(s,z,0,CW).forEach(l=>{d.need(z*1.6);d.y-=z*1.45;d.text(X,d.y,l,z,0,c)});
+
+ /* ---------- PORTADA ---------- */
+ d.page();
+ d.rect(0,H-200,W,200,DK);d.rect(0,H-208,W,8,MD);
+ d.circle(84,H-100,38,MD);d.circle(84,H-100,29,LT);ctr('F',84,H-111,30,1,DK);
+ d.text(142,H-84,'SIMULADOR DE FUNCIONES LOGARÍTMICAS',15,1,WH);
+ d.text(142,H-106,'Aplicado al crecimiento de ventas de FRESKO S.A.S.',11.5,0,PL);
+ d.rect(142,H-122,60,2.5,AC);
+ d.text(142,H-142,'Proyecto académico de matemáticas · Informe de resultados',9.5,0,PL);
+ d.text(142,H-160,now,9.5,1,WH);
+ d.text(X,H-236,'INTEGRANTES',12,1,GR);d.rect(X+88,H-233,CW-88,1,MD);
+ ['Camila Sánchez','Carlos Ortiz','Cristian González','Miguel Gerardino','Leidy Caballero','Ferggy Eugenio'].forEach((n,i)=>{
+  const x=X+(i%2)*265,y=H-250-(i>>1)*62;d.rect(x,y-50,250,50,LT);d.rect(x,y-50,5,50,MD);frame(x,y-50,250,50,MD);
+  d.circle(x+31,y-25,16,GR);ctr(n.split(' ').map(s=>s[0]).join(''),x+31,y-29,11,1,WH);
+  d.text(x+56,y-22,n,12,1,TX);d.text(x+56,y-37,'Integrante del proyecto',8.5,0,MU)});
+ let yc=H-250-3*62-16;
+ d.text(X,yc,'DATOS DEL INFORME',12,1,GR);d.rect(X+112,yc+3,CW-112,1,MD);
+ yc-=14;yc-=table(X,yc,CW,[150,365],['Concepto','Detalle'],[['Empresa','FRESKO S.A.S.'],['Tema','Funciones exponenciales y logarítmicas'],['Fecha de elaboración',now],['Modo simulado',MODES[m].name]],21)+20;
+ const ch=Math.min(170,yc-58);
+ d.rect(X,yc-ch,CW,ch,DK);d.rect(X,yc-ch,6,ch,AC);
+ d.text(X+24,yc-24,'RESULTADO DEL ESCENARIO SIMULADO',9.5,1,PL);
+ if(o.ok){
+  d.text(X+24,yc-ch/2-8,nf(o.t,1),40,1,WH);d.text(X+24+d.wid(nf(o.t,1),40,1)+8,yc-ch/2-8,'meses',16,0,PL);
+  d.text(X+24,yc-ch+22,'Tiempo para alcanzar la meta',9.5,0,PL);
+  [['Valor inicial',money(o.ini,m)],['Meta',money(o.meta,m)],['Crecimiento mensual',nf(o.r,2)+' %'],['Cumplimiento','Mes '+o.n+' ('+o.dt+')']].forEach((r,i)=>{const yy=yc-52-i*(ch-84)/3;d.text(X+270,yy,r[0],9,0,PL);d.text(X+270,yy-13,r[1],11,1,WH)});
+ }else d.text(X+24,yc-ch/2,'La meta debe ser mayor que el valor inicial.',12,1,WH);
+ d.rect(0,0,W,34,DK);ctr('FRESKO S.A.S. · Simulador de funciones logarítmicas',W/2,13,9,0,PL);
+
+ /* ---------- PÁGINA 2: planteamiento ---------- */
+ d.page();
+ sec(1,'Situación problema','Situación, necesidad y objetivo');
+ {const cw3=(CW-20)/3,cs=[['Situación problema','FRESKO S.A.S. presenta un crecimiento constante en sus ventas.'],['Necesidad','Analizar escenarios comerciales con una herramienta de simulación.'],['Objetivo','Estimar cuánto tardará en alcanzar metas específicas de ventas.']];
+ d.need(90);const y=d.y,hh=74;cs.forEach((c,i)=>{const x=X+i*(cw3+10);d.rect(x,y-hh,cw3,hh,LT);d.rect(x,y-4,cw3,4,i==2?AC:MD);frame(x,y-hh,cw3,hh,MD);d.text(x+10,y-20,c[0],10,1,DK);d.wrap(c[1],9.5,0,cw3-20).slice(0,4).forEach((l,j)=>d.text(x+10,y-35-j*12,l,9.5,0,TX))});d.y=y-hh-14}
+ sec(2,'Pregunta problema','Interrogante que guía el estudio');
+ {const ls=d.wrap('¿Cuánto tiempo necesita FRESKO para alcanzar una meta de ventas determinada teniendo en cuenta sus ventas iniciales y el porcentaje de crecimiento mensual?',12,1,CW-40),h=ls.length*17+14;d.need(h+10);const y=d.y;
+  d.rect(X,y-h,CW,h,GR);d.rect(X,y-h,6,h,AC);ls.forEach((l,i)=>d.text(X+22,y-19-i*17,l,12,1,WH));d.y=y-h-16}
+ sec(3,'Variables utilizadas','Símbolos y unidades del modelo');
+ d.y-=table(X,d.y,CW,[60,325,130],['Variable','Descripción','Unidad'],[['I0','Ventas iniciales','Productos o COP'],['I_meta','Meta de ventas','Productos o COP'],['r','Crecimiento mensual (decimal en la fórmula)','% por mes'],['t','Tiempo necesario (incógnita)','Meses'],['p','Precio promedio por producto','COP / producto']])+16;
+ sec(4,'Datos ingresados por el usuario','Valores usados en la simulación');
+ {const y=d.y;d.text(X,y-8,'Datos de entrada',9.5,1,GR);d.text(X+320,y-8,'Equivalencias comerciales',9.5,1,GR);
+  const hh=table(X,y-14,305,[150,155],['Concepto','Valor'],[['Modo de simulación',cu?'Meta por ingresos':'Meta por productos'],[cu?'Ingresos iniciales':'Ventas iniciales',money(o.ini,m)],['Meta',money(o.meta,m)],['Crecimiento mensual',nf(o.r,2)+' %'],['Precio por producto','$'+nf(o.price)+' COP']]);
+  table(X+320,y-14,195,[80,115],['Concepto','Valor'],[[cu?'Inicial (prod.)':'Inicial (COP)',cu?nf(o.prodIni,1)+' productos':'$'+nf(o.copIni)+' COP'],[cu?'Meta (prod.)':'Meta (COP)',cu?nf(o.prodMeta,1)+' productos':'$'+nf(o.copMeta)+' COP']]);
+  d.text(X+320,y-14-17*3-12,'Ingresos = productos × precio',8.5,0,MU);d.y=y-14-hh-16}
+ sec(5,'Fórmula aplicada','Modelo logarítmico');
+ {d.need(100);const y=d.y;d.rect(X,y-92,CW,92,LT);d.rect(X,y-92,6,92,MD);frame(X,y-92,CW,92,MD);
+  ctr('t = log(I_meta / I0) / log(1 + r)',X+CW/2,y-34,19,1,DK);
+  d.wrap('Donde I_meta es la meta de ventas, I0 las ventas iniciales, r el crecimiento mensual (en decimal) y t el tiempo en meses. Se obtiene de I_meta = I0(1 + r)^t al aplicar logaritmo a ambos lados.',9.5,0,CW-40).slice(0,3).forEach((l,i)=>ctr(l,X+CW/2,y-56-i*12,9.5,0,MU));d.y=y-108}
+
+ if(!o.ok){
+  sec(6,'Resultado');para('No es posible calcular el tiempo: la meta debe ser mayor que el valor inicial y el crecimiento mensual mayor que 0 %.',10.5);
+ }else{
+ /* ---------- PÁGINA 3: procedimiento y resultados ---------- */
+ d.page();
+ sec(6,'Procedimiento matemático','Resolución en cinco pasos');
+ const L=Math.log10,up=sens(o,5),dn=sens(o,-5);
+ [['Ecuación original','I_meta = I0 · (1 + r)^t'],
+  ['Sustitución de valores',`${nf(o.meta)} = ${nf(o.ini)} · (1 + ${nf(o.r/100,4)})^t = ${nf(o.ini)} · ${nf(o.g,4)}^t`],
+  ['Aplicación de la función logarítmica',`log(I_meta/I0) = t · log(1 + r)   ->   log(${nf(o.k,4)}) = t · log(${nf(o.g,4)})`],
+  ['Despeje de la variable tiempo',`t = log(I_meta / I0) / log(1 + r) = ${nf(L(o.k),4)} / ${nf(L(o.g),4)}`],
+  ['Resultado final',`t = ${nf(o.t,2)} meses   ->   la meta se cumple en el mes ${o.n} (${o.dt})`]].forEach((s,i)=>{
+  d.need(40);const y=d.y,h=32;d.rect(X,y-h,70,h,i==4?AC:GR);ctr('PASO '+(i+1),X+35,y-h/2-4,11,1,WH);d.rect(X+70,y-h,CW-70,h,LT);frame(X,y-h,CW,h,MD);
+  d.text(X+82,y-13,s[0],10,1,DK);d.text(X+82,y-26,s[1],10,i==4?1:0,i==4?DK:TX);d.y=y-h-5});
+ d.y-=10;
+ sec(7,'Resultado final','Indicadores clave');
+ {d.need(56);const y=d.y;d.rect(X,y-44,CW,44,DK);d.rect(X,y-44,6,44,AC);d.text(X+20,y-15,'RESULTADO FINAL',8.5,1,PL);d.text(X+20,y-37,'t = '+nf(o.t,2)+' meses',20,1,WH);
+  d.text(X+250,y-18,'Meta '+money(o.meta,m)+' alcanzada en el mes '+o.n,10,1,WH);d.text(X+250,y-33,o.dt+' · crecimiento '+nf(o.r,2)+' % mensual',9,0,PL);d.y=y-54}
+ {const rc=[['Tiempo calculado',nf(o.t,2)+' meses','t = log(I_meta/I0)/log(1+r)'],['Mes estimado','Mes '+o.n,o.dt],['Incremento requerido',nf(o.acum,1)+' %','(meta - inicial) / inicial'],['Diferencia vs. meta','+'+(cu?'$'+nf(o.diff)+' COP':nf(o.diff)+' prod.'),'al cierre del mes '+o.n]],w4=(CW-30)/4;
+  d.need(80);const y=d.y;rc.forEach((c,i)=>{const x=X+i*(w4+10);d.rect(x,y-64,w4,64,i?LT:DK);d.rect(x,y-4,w4,4,i?MD:AC);frame(x,y-64,w4,64,MD);
+   d.text(x+8,y-19,c[0],8.5,0,i?MU:PL);d.text(x+8,y-39,c[1],d.wid(L1(c[1]),12,1)>w4-14?10:12,1,i?GR:WH);d.text(x+8,y-55,c[2],7.5,0,i?MU:PL)});d.y=y-82}
+ /* ---------- Gráficas ---------- */
+ d.need(300);
+ sec(8,'Gráficas generadas','Visualización del modelo');
+ const sv=ST.vx;ST.vx='meta';const c1=chartImg(spec2(o));ST.vx='r';const c2=chartImg(spec2(o));ST.vx=sv;
+ const fig=(img,title,txt)=>{d.need(262);d.text(X,d.y-12,title,10,1,DK);d.y-=18;d.img(img,350,(W-350)/2);
+  const ls=d.wrap(txt,9.5,0,CW-24).slice(0,3),h=ls.length*13+10;d.need(h+14);const y=d.y;d.rect(X,y-h,CW,h,LT);d.rect(X,y-h,4,h,MD);ls.forEach((l,i)=>d.text(X+12,y-14-i*13,l,9.5,0,TX));d.y=y-h-14};
+ fig(c1,'Gráfica 1. Tiempo necesario según la meta',`Interpretación: con ${money(o.ini,m)} iniciales y un crecimiento mensual de ${nf(o.r,2)} %, FRESKO necesita aproximadamente ${nf(o.t,1)} meses para alcanzar ${money(o.meta,m)}. Si la meta se duplicara, el tiempo subiría a ${nf(T(o.ini,o.meta*2,o.r),1)} meses.`);
+ fig(c2,'Gráfica 2. Tiempo necesario según el crecimiento mensual',`Interpretación: a mayor crecimiento mensual, menor tiempo. Con ${nf(up.r,1)} % FRESKO tardaría ${nf(up.t,1)} meses y con ${nf(dn.r,1)} % tardaría ${nf(dn.t,1)} meses, frente a ${nf(o.t,1)} meses con el ${nf(o.r,2)} % actual.`);
+ /* ---------- Conclusiones ---------- */
+ d.need(150);
+ sec(9,'Conclusiones','Respuesta a la pregunta problema');
+ [['Resultado principal',`FRESKO necesitará aproximadamente ${nf(o.t,1)} meses (mes ${o.n}, ${o.dt}) para pasar de ${money(o.ini,m)} a ${money(o.meta,m)} con un crecimiento mensual de ${nf(o.r,2)} %.`],
+  ['Efecto del crecimiento mensual',`Con ${nf(up.r,1)} % el tiempo bajaría a ${nf(up.t,1)} meses; con ${nf(dn.r,1)} % subiría a ${nf(dn.t,1)} meses.`],
+  ['Fundamento matemático','La función logarítmica despeja el tiempo (incógnita) y la función exponencial solo justifica la fórmula.']].forEach((c,i)=>{
+  const ls=d.wrap(c[1],10,0,CW-50),h=ls.length*13+30;d.need(h+8);const y=d.y;d.rect(X,y-h,CW,h,LT);frame(X,y-h,CW,h,MD);d.rect(X,y-h,5,h,i?MD:AC);
+  d.circle(X+24,y-h/2,10,GR);ctr(String(i+1),X+24,y-h/2-3.5,10,1,WH);d.text(X+44,y-15,c[0],9.5,1,GR);ls.forEach((l,j)=>d.text(X+44,y-29-j*13,l,10,0,TX));d.y=y-h-6});
+ }
+ const blob=d.build(),name='Informe_FRESKO_Simulador.pdf',buf=await blob.arrayBuffer();
+ let done=0;
+ if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){try{await dl.save({filename:name,data:new Uint8Array(buf)});done=1}catch(er){done=er&&er.code==='declined'?2:er&&er.code==='host_unavailable'?3:0}}}
+ if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+ msg.textContent=done==2?'Descarga cancelada.':done==3?'Abre el simulador en un navegador o computador para guardar el PDF.':'Informe generado.';
+ }catch(e){msg.textContent='Error al generar el PDF: '+((e&&(e.message||e.code))||e)}
+}
+
+buildCtl();update();cmp();
+</script>
+</body>
+</html>
